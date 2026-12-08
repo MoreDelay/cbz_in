@@ -283,7 +283,7 @@ pub fn run_jxlinfo(image_path: &Path) -> Result<ManagedChild, Exn<Msg<ManagedChi
 
 /// Use `7z` to list all files inside an archive.
 pub fn list_archive_files(archive: &Path) -> Result<ManagedChild, Exn<Msg<ManagedChild>>> {
-    const TOOL: Tool = Tool::_7z;
+    const TOOL: Tool = Tool::Cmd7z;
 
     let mut cmd = Command::new(TOOL.name());
     cmd.args([
@@ -299,7 +299,7 @@ pub fn extract_zip(
     archive: &Path,
     destination: &Path,
 ) -> Result<ManagedChild, Exn<Msg<ManagedChild>>> {
-    const TOOL: Tool = Tool::_7z;
+    const TOOL: Tool = Tool::Cmd7z;
 
     let mut cmd = Command::new(TOOL.name());
     cmd.args(["x", "-tzip"]);
@@ -331,7 +331,7 @@ pub enum Tool {
     /// The program `jxlinfo`.
     Jxlinfo,
     /// The program `7z`.
-    _7z,
+    Cmd7z,
 }
 
 impl Tool {
@@ -346,7 +346,7 @@ impl Tool {
             Self::Djxl => "djxl",
             Self::Avifdec => "avifdec",
             Self::Jxlinfo => "jxlinfo",
-            Self::_7z => "7z",
+            Self::Cmd7z => "7z",
         }
     }
 

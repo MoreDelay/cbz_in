@@ -5,7 +5,6 @@ edition = "2024"
 description = "Convert images within comic archives to newer image formats"
 
 [dependencies]
-anyhow = "1.0"
 clap = { version = "4.5", features = ["derive", "wrap_help"] }
 derive_more = { version = "2.1", features = ["display"] }
 either = "1.15"
@@ -21,6 +20,9 @@ tracing-appender = "0.2"
 tracing-subscriber = "0.3"
 walkdir = "3"
 zip = "9"
+
+[dev-dependencies]
+anyhow = "1.0"
 
 [lints.clippy]
 nursery = { level = "warn", priority = -1 }
