@@ -1,7 +1,8 @@
 //! Contains everything related to information gathering.
 
 use std::collections::HashSet;
-use std::io::BufRead as _;
+use std::fs::File;
+use std::io::BufReader;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 
@@ -13,7 +14,6 @@ use crate::convert::archive::ArchivePath;
 use crate::convert::dir::Directory;
 use crate::convert::image::ImageFormat;
 use crate::error::Msg;
-use crate::spawn::{self, ManagedChild};
 
 /// Abstraction for collection of images that may be converted later.
 pub trait Images: Sized {
@@ -59,16 +59,15 @@ impl Images for ArchiveImages {
             Msg::new(format!("Listing files within archive \"{root}\""))
         };
 
-        let images = spawn::list_archive_files(&root)
-            .and_then(ManagedChild::wait_with_output)
+        let file = File::open(&*root).or_raise(err)?;
+        let reader = BufReader::new(file);
+        let images = zip::ZipArchive::new(reader)
             .or_raise(err)?
-            .stdout
-            .lines()
-            .map(|line| {
-                let info = line?
-                    .strip_prefix("Path = ")
-                    .map(PathBuf::from)
-                    .and_then(ImageInfo::new);
+            .file_names()
+            .map(|entry| {
+                let entry = entry?;
+                let path = PathBuf::from(entry.as_ref());
+                let info = ImageInfo::new(path);
                 Ok(info)
             })
             .filter_map(Result::transpose)

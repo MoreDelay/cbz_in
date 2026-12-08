@@ -1,6 +1,5 @@
 //! Contains everything related to spawning processes.
 
-use std::ffi::OsString;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
@@ -281,36 +280,6 @@ pub fn run_jxlinfo(image_path: &Path) -> Result<ManagedChild, Exn<Msg<ManagedChi
     ManagedChild::spawn(cmd)
 }
 
-/// Use `7z` to list all files inside an archive.
-pub fn list_archive_files(archive: &Path) -> Result<ManagedChild, Exn<Msg<ManagedChild>>> {
-    const TOOL: Tool = Tool::Cmd7z;
-
-    let mut cmd = Command::new(TOOL.name());
-    cmd.args([
-        "l", "-ba",  // undocumented switch to remove header lines
-        "-slt", // use format that is easier to parse
-    ]);
-    cmd.arg(archive);
-    ManagedChild::spawn(cmd)
-}
-
-/// Use `7z` to extract an archive.
-pub fn extract_zip(
-    archive: &Path,
-    destination: &Path,
-) -> Result<ManagedChild, Exn<Msg<ManagedChild>>> {
-    const TOOL: Tool = Tool::Cmd7z;
-
-    let mut cmd = Command::new(TOOL.name());
-    cmd.args(["x", "-tzip"]);
-    cmd.arg(archive);
-    cmd.arg("-spe"); // deduplicate root if contained in the archive
-    let mut destination_arg = OsString::from("-o");
-    destination_arg.push(destination.as_os_str());
-    cmd.arg(&destination_arg);
-    ManagedChild::spawn(cmd)
-}
-
 /// All external tools used that may be used during conversion.
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
 pub enum Tool {
@@ -330,8 +299,6 @@ pub enum Tool {
     Avifdec,
     /// The program `jxlinfo`.
     Jxlinfo,
-    /// The program `7z`.
-    Cmd7z,
 }
 
 impl Tool {
@@ -346,7 +313,6 @@ impl Tool {
             Self::Djxl => "djxl",
             Self::Avifdec => "avifdec",
             Self::Jxlinfo => "jxlinfo",
-            Self::Cmd7z => "7z",
         }
     }
 

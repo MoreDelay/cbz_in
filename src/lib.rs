@@ -20,7 +20,7 @@ pub use crate::convert::dir::Directory;
 pub use crate::convert::image::{ImageFormat, jxl_is_compressed_jpeg};
 pub use crate::convert::search::{ArchiveImages, DirectoryImages, ImageInfo, Images};
 pub use crate::error::{CompactReport, Msg, got_interrupted};
-pub use crate::spawn::{ManagedChild, list_archive_files};
+pub use crate::spawn::ManagedChild;
 
 /// Top level library error tag.
 pub struct AppError;

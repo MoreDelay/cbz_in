@@ -2,7 +2,7 @@
 
 use std::ffi::{OsStr, OsString};
 use std::fs::File;
-use std::io;
+use std::io::{self, BufReader};
 use std::path::{Path, PathBuf};
 
 use exn::{ErrorExt as _, Exn, ResultExt as _, bail};
@@ -18,7 +18,6 @@ use crate::convert::image::{ConversionJob, ConversionJobs};
 use crate::convert::search::{ArchiveImages, Images};
 use crate::convert::{ConversionConfig, JobPath};
 use crate::error::{Msg, NothingToDo, NothingToDoReason};
-use crate::spawn::{self, ManagedChild};
 
 /// Represents the job to convert all images within a Zip archive.
 ///
@@ -191,9 +190,11 @@ impl ExtractionJob {
         prefix.push("-");
 
         let extract_dir = TempDir::with_prefix_in(prefix, self.archive.parent()).or_raise(err)?;
-        spawn::extract_zip(&self.archive, extract_dir.path())
-            .and_then(ManagedChild::wait)
-            .or_raise(err)?;
+
+        let file = File::open(&*self.archive).or_raise(err)?;
+        let reader = BufReader::new(file);
+        let mut archive = zip::ZipArchive::new(reader).or_raise(err)?;
+        archive.extract(&extract_dir).or_raise(err)?;
         Ok(extract_dir)
     }
 }
