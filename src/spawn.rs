@@ -150,17 +150,19 @@ pub fn convert_png_to_jpeg(
     ManagedChild::spawn(cmd)
 }
 
-/// Encode an Avif file using `cavif`.
+/// Encode an Avif file using `avifenc`.
 pub fn encode_avif(
     input_path: &Path,
     output_path: &Path,
 ) -> Result<ManagedChild, Exn<Msg<ManagedChild>>> {
-    const TOOL: Tool = Tool::Cavif;
+    const TOOL: Tool = Tool::Avifenc;
 
     let mut cmd = Command::new(TOOL.name());
-    cmd.args(["--speed=3", "--threads=1", "--quality=88"]);
+    cmd.args(["--codec", "rav1e"]);
+    cmd.args(["--speed", "4"]);
+    cmd.args(["--jobs", "1"]);
+    cmd.args(["--qcolor", "70"]);
     cmd.arg(input_path);
-    cmd.arg("-o");
     cmd.arg(output_path);
     ManagedChild::spawn(cmd)
 }
@@ -285,18 +287,18 @@ pub fn run_jxlinfo(image_path: &Path) -> Result<ManagedChild, Exn<Msg<ManagedChi
 pub enum Tool {
     /// The program `magick`.
     Magick,
-    /// The program `cavif`.
-    Cavif,
-    /// The program `cjxl`.
-    Cjxl,
     /// The program `cwebp`.
     Cwebp,
     /// The program `dwebp`.
     Dwebp,
-    /// The program `djxl`.
-    Djxl,
+    /// The program `avifenc`.
+    Avifenc,
     /// The program `avifdec`.
     Avifdec,
+    /// The program `cjxl`.
+    Cjxl,
+    /// The program `djxl`.
+    Djxl,
     /// The program `jxlinfo`.
     Jxlinfo,
 }
@@ -306,12 +308,12 @@ impl Tool {
     pub const fn name(self) -> &'static str {
         match self {
             Self::Magick => "magick",
-            Self::Cavif => "cavif",
-            Self::Cjxl => "cjxl",
             Self::Cwebp => "cwebp",
             Self::Dwebp => "dwebp",
-            Self::Djxl => "djxl",
+            Self::Avifenc => "avifenc",
             Self::Avifdec => "avifdec",
+            Self::Cjxl => "cjxl",
+            Self::Djxl => "djxl",
             Self::Jxlinfo => "jxlinfo",
         }
     }

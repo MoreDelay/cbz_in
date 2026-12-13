@@ -443,7 +443,7 @@ impl Plan {
         const fn encode(to: ImageFormat) -> Tool {
             match to {
                 I::Jpeg | I::Png => Magick,
-                I::Avif => Cavif,
+                I::Avif => Avifenc,
                 I::Jxl => Cjxl,
                 I::Webp => Cwebp,
             }
